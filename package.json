@@ -1,0 +1,1 @@
+{"name":"spriteforge-pixel-studio","version":"1.0.0","private":true,"description":"A tiny offline pixel-art editor with project files and crisp PNG export.","scripts":{"test":"node --test"}}
