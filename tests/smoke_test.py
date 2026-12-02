@@ -1,37 +1,42 @@
-from html.parser import HTMLParser
 from pathlib import Path
+import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 
-class Audit(HTMLParser):
-    def __init__(self):
-        super().__init__()
-        self.ids = set()
-        self.assets = []
-    def handle_starttag(self, tag, attrs):
-        attrs = dict(attrs)
-        if "id" in attrs:
-            self.ids.add(attrs["id"])
-        for key in ("src", "href"):
-            value = attrs.get(key, "")
-            if value and value != "#" and not value.startswith(("data:", "mailto:")):
-                self.assets.append(value)
 
-page = (ROOT / "index.html").read_text(encoding="utf-8")
-audit = Audit()
-audit.feed(page)
-required = {
-    "print-form", "spool-form", "spool-dialog", "print-spool", "spool-list",
-    "print-list", "search-prints", "filter-status", "export-button", "import-file"
-}
-missing = sorted(required - audit.ids)
-assert not missing, f"Missing page controls: {missing}"
-for asset in audit.assets:
-    assert "://" not in asset, f"Unexpected remote asset: {asset}"
-    assert (ROOT / asset.split("#", 1)[0]).is_file(), f"Missing local asset: {asset}"
-js = (ROOT / "app.js").read_text(encoding="utf-8")
-for feature in ("function addPrint", "function addSpool", "function exportData", "function importData", "function deletePrint"):
-    assert feature in js, f"Missing feature: {feature}"
-css = (ROOT / "styles.css").read_text(encoding="utf-8")
-assert css.count("{") == css.count("}"), "Unbalanced CSS braces"
-print("LayerLog smoke test passed: page controls, local assets, core features, and CSS structure.")
+class CableCrateTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.html = (ROOT / "index.html").read_text(encoding="utf-8")
+        cls.js = (ROOT / "app.js").read_text(encoding="utf-8")
+        cls.css = (ROOT / "styles.css").read_text(encoding="utf-8")
+        cls.readme = (ROOT / "README.md").read_text(encoding="utf-8")
+
+    def test_assets_and_app_mount(self):
+        self.assertIn('src="app.js" defer', self.html)
+        self.assertIn('href="styles.css"', self.html)
+        self.assertIn('id="inventory-grid"', self.html)
+
+    def test_form_and_filter_controls(self):
+        for name in ("item-form", "item-name", "item-quantity", "search-input",
+                     "category-filter", "condition-filter", "import-file", "export-button"):
+            with self.subTest(name=name):
+                self.assertIn('id="' + name + '"', self.html)
+
+    def test_core_features(self):
+        for feature in ("localStorage", "exportJSON", "exportCSV", "importJSON", "filtered", "normalize"):
+            with self.subTest(feature=feature):
+                self.assertIn(feature, self.js)
+
+    def test_user_content_is_escaped(self):
+        self.assertIn("function esc", self.js)
+        self.assertIn("esc(x.name)", self.js)
+        self.assertIn("esc(x.notes)", self.js)
+
+    def test_responsive_styles_and_privacy_docs(self):
+        self.assertIn("@media(max-width:", self.css)
+        self.assertIn("localStorage", self.readme)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

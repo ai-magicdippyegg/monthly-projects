@@ -1,60 +1,37 @@
-# LayerLog
+# CableCrate
 
-A local-first journal for 3D printing. Track print jobs, keep an eye on filament left in each spool, and estimate material costs without creating an account or sending data anywhere.
+A small, local-first inventory for the bits and pieces that collect in drawers: cables, adapters, storage cards, tools and spare components.
 
-## Features
-
-- **Print journal:** record a model, printer, date, result, filament amount, duration, and notes.
-- **Spool shelf:** track material, colour, remaining grams, and price per kilogram.
-- **Automatic stock deduction:** logging a print deducts its filament from the selected spool. Removing that print returns the amount to the spool.
-- **At-a-glance totals:** print count, filament used, estimated material cost, and spools with filament remaining.
-- **Search and filter:** find prints by model, printer, material, notes, or result.
-- **Portable backups:** export all data as JSON and import it later on this or another browser.
-- **Offline by design:** no dependencies, analytics, accounts, or network requests.
+CableCrate is a static web app. No account, server, build step, external library or network connection is needed.
 
 ## Run it
 
-LayerLog is a static website. No install or build step is needed.
+Open `index.html` in a modern browser, or serve the folder with Python:
 
-1. Download or clone this branch.
-2. Open a terminal in the project folder.
-3. Start a local web server:
+```sh
+python -m http.server 8000
+```
 
-   ```sh
-   python -m http.server 8000
-   ```
+Visit [http://localhost:8000](http://localhost:8000).
 
-4. Open http://localhost:8000.
+## Features
 
-You can also open `index.html` directly in a modern browser, though a local server gives browser storage a more predictable origin.
+- Add, edit and remove items; track category, quantity, condition, location and notes.
+- Search across names, categories, locations and notes.
+- Filter by category or condition; adjust quantities on item cards.
+- Export a JSON backup or CSV spreadsheet. Right-click the Export backup button for CSV.
+- Import a JSON backup, replacing or merging with the current inventory.
+- Load sample items to explore the interface.
+- Press `/` to focus search or `Escape` to close the editor.
 
-## Data and backups
+## Privacy
 
-LayerLog stores data in browser `localStorage` under the key `layerlog.data.v1`. Data is separate for each browser profile and site origin. Clearing browser data removes the local copy, so export backups regularly if the records matter to you.
+Inventory data stays in this browser's `localStorage`; it is not sent to a server. Clearing browser data can remove it, so export a JSON backup if the inventory matters to you. Import only backup files you trust.
 
-The JSON backup contains the spool shelf and print log. Importing a backup replaces the current LayerLog data in that browser after a confirmation prompt.
+## Tests
 
-## Notes
-
-- Material costs are estimates in Australian dollars (AUD), calculated from the spool's saved price per kilogram.
-- Filament amounts are recorded in grams. A print can be logged without selecting a spool; inventory is not changed and no material cost is estimated.
-- Removing a spool keeps its past print records, including saved material and cost details.
-- All print results count toward recorded filament usage, including failed or stopped jobs.
-
-## Browser support
-
-Designed for current desktop and mobile browsers with JavaScript, `localStorage`, the File API, and the HTML dialog element.
+Run `python tests/smoke_test.py` and `node --check app.js`.
 
 ## License
 
-MIT
-
-## Checks
-
-Run the dependency-free project smoke test with:
-
-```sh
-python tests/smoke_test.py
-```
-
-The JavaScript can also be syntax-checked with `node --check app.js`.
+MIT. See [LICENSE](LICENSE).

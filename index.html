@@ -1,60 +1,14 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101c2b"><meta name="description" content="A local-first journal for 3D prints and filament spools.">
-<title>LayerLog — 3D print journal</title><link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="styles.css"><script defer src="app.js"></script>
-</head>
-<body><div class="app-shell">
-<header class="topbar">
-<a class="brand" href="#" aria-label="LayerLog home"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><path d="M20 4 34 12v16l-14 8L6 28V12L20 4Z" stroke="currentColor" stroke-width="2"/><path d="m6 12 14 8 14-8M20 20v16M13 8l14 8M27 8l-14 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="brand-copy"><strong>LayerLog</strong><small>PRINT JOURNAL</small></span></a>
-<div class="top-actions"><span class="local-badge"><span></span> Saved on this device</span>
-<button class="button button-quiet" id="export-button" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v10m0 0 4-4m-4 4L6 8M3 14v3h14v-3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Export</button>
-<label class="button button-quiet import-button" for="import-file"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 13V3m0 0L6 7m4-4 4 4M3 13v4h14v-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Import</label>
-<input id="import-file" class="visually-hidden" type="file" accept="application/json,.json"></div>
-</header>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f3f1ea"><meta name="description" content="A private little inventory for cables, adapters, storage and spare parts."><title>CableCrate</title><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css"><script src="app.js" defer></script></head>
+<body><div class="shell">
+<header><a class="brand" href="#"><span class="mark">⌑</span>CableCrate</a><div class="actions"><label class="button quiet" for="import-file">Import backup</label><input id="import-file" class="hidden" type="file" accept=".json,application/json"><button class="button dark" id="export-button">Export backup ↗</button></div></header>
 <main>
-<section class="hero"><div><p class="eyebrow">YOUR PRINT DESK</p><h1>Every layer,<br><span>accounted for.</span></h1><p class="hero-description">Keep a tidy record of your prints, track what is left on each spool, and see where your filament goes.</p></div>
-<div class="hero-note"><span class="hero-note-icon" aria-hidden="true">⌂</span><div><strong>Yours, and yours alone.</strong><small>Works offline. No account. No tracking.</small></div></div></section>
-<section class="metrics" aria-label="Print statistics">
-<article class="metric-card"><span class="metric-label">PRINTS LOGGED</span><strong class="metric-value" id="metric-prints">0</strong><span class="metric-foot">All recorded jobs</span></article>
-<article class="metric-card"><span class="metric-label">FILAMENT USED</span><strong class="metric-value" id="metric-grams">0 <small>g</small></strong><span class="metric-foot">Across your print log</span></article>
-<article class="metric-card"><span class="metric-label">EST. MATERIAL COST</span><strong class="metric-value" id="metric-cost">$0.00</strong><span class="metric-foot">Based on spool prices · AUD</span></article>
-<article class="metric-card metric-card-accent"><span class="metric-label">SPOOLS ON SHELF</span><strong class="metric-value" id="metric-spools">0</strong><span class="metric-foot">With filament remaining</span></article>
-</section>
-<div class="workspace">
-<section class="panel log-panel"><div class="panel-heading"><div><p class="eyebrow">ADD TO THE LOG</p><h2>Log a print</h2></div><span class="heading-mark" aria-hidden="true">＋</span></div>
-<form id="print-form">
-<div class="field"><label for="print-model">What did you print?</label><input id="print-model" name="model" maxlength="80" placeholder="e.g. Desk cable clip" required></div>
-<div class="field"><label for="print-printer">Printer <span class="optional">OPTIONAL</span></label><input id="print-printer" name="printer" maxlength="60" placeholder="e.g. CoreXY"></div>
-<div class="field-grid"><div class="field"><label for="print-spool">Filament spool</label><select id="print-spool" name="spool"><option value="">No spool selected</option></select></div>
-<div class="field"><label for="print-grams">Filament used <span class="unit">g</span></label><input id="print-grams" name="grams" type="number" min="0.1" max="100000" step="0.1" placeholder="24.5" required></div></div>
-<p class="field-hint" id="spool-hint">Choose a spool to deduct the filament from its remaining amount.</p>
-<div class="field-grid"><div class="field"><label for="print-duration">Print time <span class="optional">OPTIONAL</span></label><div class="input-suffix"><input id="print-duration" name="duration" type="number" min="0" max="100000" step="1" placeholder="45"><span>min</span></div></div>
-<div class="field"><label for="print-date">Date</label><input id="print-date" name="date" type="date" required></div></div>
-<div class="field"><label for="print-status">Result</label><select id="print-status" name="status"><option value="completed">Completed</option><option value="failed">Failed</option><option value="stopped">Stopped early</option></select></div>
-<div class="field"><label for="print-notes">Notes <span class="optional">OPTIONAL</span></label><textarea id="print-notes" name="notes" rows="2" maxlength="500" placeholder="Settings, tweaks, or anything worth remembering…"></textarea></div>
-<button class="button button-primary button-wide" type="submit"><span>Save print</span><span aria-hidden="true">↗</span></button>
-</form></section>
-<section class="panel shelf-panel"><div class="panel-heading"><div><p class="eyebrow">FILAMENT INVENTORY</p><h2>Your spool shelf</h2></div><button class="button button-small" id="add-spool-button" type="button">＋ Add spool</button></div>
-<div id="spool-list" class="spool-list" aria-live="polite"></div>
-<div class="empty-state" id="spool-empty"><span class="empty-icon" aria-hidden="true">◉</span><strong>No spools yet</strong><p>Add a spool to keep an eye on remaining filament and material cost.</p><button class="text-button" id="empty-add-spool" type="button">Add your first spool <span aria-hidden="true">→</span></button></div>
-</section></div>
-<section class="panel history-panel"><div class="history-heading"><div><p class="eyebrow">THE ARCHIVE</p><h2>Recent prints</h2></div><div class="history-tools">
-<label class="search-box"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.8" cy="8.8" r="5.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m13 13 4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><input id="search-prints" type="search" placeholder="Find a print…" aria-label="Search prints"></label>
-<select id="filter-status" class="filter-select" aria-label="Filter by result"><option value="all">All results</option><option value="completed">Completed</option><option value="failed">Failed</option><option value="stopped">Stopped</option></select>
-</div></div><div id="print-list" class="print-list" aria-live="polite"></div>
-<div class="empty-state history-empty" id="prints-empty"><span class="empty-icon" aria-hidden="true">▤</span><strong>Your print history starts here</strong><p>Log your first print and it will show up in this space.</p></div><p class="list-count" id="list-count"></p></section>
-</main>
-<footer class="footer"><span>LayerLog <span class="footer-dot">·</span> A small tool for the things you make.</span><span>Data stays in this browser until you export it.</span></footer>
-</div>
-<dialog id="spool-dialog" class="dialog"><form id="spool-form">
-<div class="dialog-heading"><div><p class="eyebrow">FILAMENT INVENTORY</p><h2>Add a spool</h2></div><button class="icon-button" id="close-spool-dialog" type="button" aria-label="Close dialog">×</button></div>
-<div class="field"><label for="spool-name">Spool name</label><input id="spool-name" name="name" maxlength="60" placeholder="e.g. Matte forest green" required></div>
-<div class="field-grid"><div class="field"><label for="spool-material">Material</label><select id="spool-material" name="material"><option>PLA</option><option>PETG</option><option>ABS</option><option>ASA</option><option>TPU</option><option>Resin</option><option>Other</option></select></div><div class="field"><label for="spool-colour">Colour</label><input id="spool-colour" name="colour" maxlength="30" placeholder="e.g. Forest green"></div></div>
-<div class="field-grid"><div class="field"><label for="spool-grams">Filament remaining <span class="unit">g</span></label><input id="spool-grams" name="grams" type="number" min="0" max="100000" step="1" placeholder="1000" required></div><div class="field"><label for="spool-cost">Price per kg <span class="unit">AUD</span></label><div class="input-suffix"><span class="prefix">$</span><input id="spool-cost" name="cost" type="number" min="0" max="100000" step="0.01" placeholder="24.99"></div></div></div>
-<p class="dialog-note">Enter the amount currently on the spool. New print logs will subtract from it automatically.</p>
-<div class="dialog-actions"><button class="button button-quiet" id="cancel-spool" type="button">Cancel</button><button class="button button-primary" type="submit">Add to shelf</button></div>
-</form></dialog><div class="toast" id="toast" role="status" aria-live="polite"></div>
-</body></html>
+<section class="intro"><div><p class="eyebrow">A LITTLE ORDER FOR SMALL GEAR</p><h1>Know what's<br><span>in the box.</span></h1><p class="intro-copy">A simple home for the cables, adapters, cards and spare bits that tend to disappear when you need them.</p></div><p class="privacy">● Private by default. Your inventory stays in this browser.</p></section>
+<section class="stats"><article class="stat featured"><small>ITEMS IN YOUR CRATE</small><strong id="stat-items">0</strong><span id="stat-units">0 total units</span></article><article class="stat"><small>CATEGORIES</small><strong id="stat-categories">0</strong><span>Different kinds of gear</span></article><article class="stat"><small>NEEDS A CHECK</small><strong id="stat-check">0</strong><span>Items to inspect later</span></article></section>
+<section class="inventory"><div class="section-head"><div><p class="eyebrow">THE INVENTORY</p><h2>Your gear</h2></div><button class="button accent" id="add-button">＋ Add an item</button></div>
+<div class="toolbar"><label class="search"><span>⌕</span><input id="search-input" type="search" placeholder="Search names, notes or locations..."><kbd>/</kbd></label><label><span class="hidden">Category</span><select id="category-filter"><option value="all">All categories</option><option>Cables</option><option>Adapters</option><option>Storage</option><option>Tools</option><option>Components</option><option>Other</option></select></label><label><span class="hidden">Condition</span><select id="condition-filter"><option value="all">Any condition</option><option>Working</option><option>Needs check</option><option>Not working</option></select></label></div>
+<div class="results"><span id="results-count">0 items</span><button class="text-button" id="demo-button">Load sample inventory</button></div><div id="inventory-grid" class="grid" aria-live="polite"></div>
+<section id="empty-state" class="empty"><div class="crate-art">▱</div><h3>Your crate is looking very tidy.</h3><p>Add your first item, or load a few examples to see how CableCrate works.</p><button class="button accent" id="empty-add-button">Add your first item</button></section></section>
+<section class="editor" id="editor-panel" hidden><div class="editor-head"><div><p class="eyebrow">ITEM DETAILS</p><h2 id="editor-title">Add to the crate</h2></div><button class="icon-button" id="close-editor" aria-label="Close editor">×</button></div>
+<form id="item-form"><div class="form-grid"><label class="field wide">Item name <b>*</b><input id="item-name" required maxlength="70" placeholder="e.g. USB-C to USB-A adapter"></label><label class="field">Category<select id="item-category"><option>Cables</option><option>Adapters</option><option>Storage</option><option>Tools</option><option>Components</option><option>Other</option></select></label><label class="field">Quantity<input id="item-quantity" type="number" min="0" max="9999" value="1" required></label><label class="field">Where is it?<input id="item-location" maxlength="70" placeholder="e.g. Desk drawer"></label><label class="field">Condition<select id="item-condition"><option>Working</option><option>Needs check</option><option>Not working</option></select></label><label class="field wide">Notes<textarea id="item-notes" rows="3" maxlength="500" placeholder="Capacity, connector type, quirks, or anything worth remembering..."></textarea></label></div><div class="form-actions"><button class="button quiet" id="cancel-editor" type="button">Cancel</button><button class="button accent" id="save-item">Save item</button></div></form></section>
+</main><footer><span>● Saved on this device</span><span>CableCrate <span id="year"></span> · No account, no cloud, no fuss.</span></footer></div><div class="toast" id="toast" role="status" aria-live="polite"></div></body></html>
